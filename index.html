@@ -969,7 +969,8 @@ footer {
 
   <section class="about" id="about">
     <div class="wrap about-grid">
-      <div class="about-visual reveal" aria-label="Shyamu monogram">
+      <div class="about-visual reveal" id="aboutVisual" aria-label="Shyamu, video editor">
+        <img id="profilePhotoImg" alt="Shyamu, video editor" loading="lazy" decoding="async" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%;z-index:2;">
         <div class="about-monogram">S</div>
         <div class="about-monogram-sub">Video Editor</div>
       </div>
@@ -1177,11 +1178,31 @@ function renderVideos(list) {
   applyFilter(activeFilter);
 }
 
+function applyProfilePhoto(url) {
+  const img = document.getElementById('profilePhotoImg');
+  if (!img) return;
+  if (!url) {
+    img.style.display = 'none';
+    img.removeAttribute('src');
+    return;
+  }
+  if (img.getAttribute('src') !== url) {
+    img.onload = () => { img.style.display = 'block'; };
+    img.onerror = () => { img.style.display = 'none'; };
+    img.src = url;
+  }
+}
+
 function hydrate(payload) {
   if (!payload || !Array.isArray(payload.videos)) return;
-  const sig = JSON.stringify({ hero: payload.hero || null, videos: payload.videos });
+  const sig = JSON.stringify({
+    profilePhoto: payload.profilePhoto || '',
+    hero: payload.hero || null,
+    videos: payload.videos
+  });
   if (sig === lastSignature) return;
   lastSignature = sig;
+  applyProfilePhoto(payload.profilePhoto || '');
   if (payload.hero && payload.hero.src) applyHero(payload.hero);
   renderVideos(payload.videos);
 }
